@@ -1,6 +1,6 @@
 ---
 name: legacy-feature-doc
-description: Investigate how a feature works in the legacy FortiVoiceUC client at /storage/build64/git/linux/fortivoiceuc (C++ core + Kotlin/Swift UI) and write an English reference doc under doc/ for porting it to this Flutter project. Use when the user asks to "调查旧项目"/"研究老代码"/"参考旧实现" of some feature, or to document a legacy flow (call, chat, MUC, presence, login, contacts, avatars, push, …) before implementing it here.
+description: Investigate how a feature works in the legacy FortiVoiceUC client checkout configured in this skill (C++ core + Kotlin/Swift UI) and write an English reference doc under doc/ for porting it to this Flutter project. Use when the user asks to "调查旧项目"/"研究老代码"/"参考旧实现" of some feature, or to document a legacy flow (call, chat, MUC, presence, login, contacts, avatars, push, …) before implementing it here.
 ---
 
 # Legacy feature → porting doc
@@ -17,7 +17,15 @@ UI behaviour too?). Everything outside that boundary is not investigated.
 
 ## 1. Where to look
 
-Legacy repo: `/storage/build64/git/linux/fortivoiceuc`. Read its `AGENTS.md`
+Legacy repo: `<LEGACY_REPO>`.
+
+> **Install step — required.** `<LEGACY_REPO>` above is a placeholder. Replace
+> it with the absolute path of your local FortiVoiceUC checkout (e.g. `~/git/linux/fortivoiceuc` expanded), or ask the user for it
+> the first time this skill runs and do not proceed until you have it. Never
+> commit a personal path back to this skill's repository.
+
+That absolute path is for *your* reading only — it must never appear in the doc you write
+(see "Paths in the doc" below). Read its `AGENTS.md`
 and `doc/*.md` (`fortifone.md`, `android.md`, `ios.md`, `fvcpjsip.md`,
 `fvcxmpp.md`, `migbase.md`, `ucbase.md`, `ucdb.md`) **before** grepping — they
 name the modules and entry points and save most of the search.
@@ -81,7 +89,9 @@ one node that matters most. Keep labels short enough to render.
 ### Part B — implementation details (for AI)
 
 Now be exhaustive; brevity is no longer a virtue. Cover, with legacy
-`path/to/file.cpp:line` citations on every non-obvious claim:
+`path/to/file.cpp:line` citations on every non-obvious claim — always relative
+to the legacy repo root (`fvcxmpp/fvim.cpp:412`, never
+`/Users/…/fortivoiceuc/fvcxmpp/fvim.cpp:412`):
 
 - **Protocol contract** — exact stanzas / IQ namespaces / REST method + path +
   query params / SIP headers, with a real example payload for each direction.
@@ -103,9 +113,26 @@ Now be exhaustive; brevity is no longer a virtue. Cover, with legacy
 Mark anything inferred rather than read as `**Unverified:**` — never present a
 guess as fact.
 
+### Paths in the doc
+
+**No absolute path may appear anywhere in the generated doc** — not in prose,
+citations, mermaid labels, code blocks, or example commands. This includes
+machine-specific roots (`/Users/…`, `/home/…`, `/storage/…`, `C:\…`), `~`
+expansions of them, and build or checkout directories. Absolute paths are
+machine-specific: they break for every other reader and leak the local layout.
+
+Write instead:
+
+- legacy files → relative to the legacy repo root: `ucbase/datamodule/foo.cpp:88`
+- files in this project → relative to the project root: `lib/services/foo.dart:41`
+- when a root itself must be named, refer to it by name, e.g. "the legacy repo"
+  or "the legacy repo root", never by its path
+
 ## 4. Finish
 
 - Verify every mermaid block parses (balanced quotes/brackets, no stray `|`).
 - Verify every cited `file:line` exists in the legacy repo.
+- Grep the finished doc for absolute paths (`/Users/`, `/home/`, `/storage/`,
+  `~/`, drive letters) and rewrite any hit as a repo-relative path.
 - Report to the user: doc path, the boundary you set, and the open questions.
 - Do not add the doc to git or commit unless asked.
